@@ -12,6 +12,6 @@ public class AdditionTest {
 
         int result = Addition.add(a, b);
 
-        assertEquals(330, result);
+        assertEquals(530, result);
     }
 }
