@@ -1,8 +1,10 @@
 
-name: Java CI Pipeline
+name: Java CI with JUnit
 
 on:
   push:
+    branches: [ "main" ]
+  pull_request:
     branches: [ "main" ]
 
 jobs:
@@ -19,8 +21,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Compile Java program
-        run: javac Addition.java
+      - name: Download JUnit
+        run: |
+          curl -L -o junit.jar https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.11.4/junit-platform-console-standalone-1.11.4.jar
 
-      - name: Run Java program
-        run: java Addition
+      - name: Compile Java application and tests
+        run: |
+          javac -cp junit.jar Addition.java AdditionTest.java
+
+      - name: Execute JUnit tests
+        run: |
+          java -jar junit.jar execute --class-path . --select-class AdditionTest
+
+      - name: Run Addition application
+        run: |
+          java Addition
+
