@@ -24,3 +24,11 @@ jobs:
 
       - name: Build and run JUnit tests
         run: mvn clean test
+
+
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: addition-application
+          path: target/*.jar
+          retention-days: 7
