@@ -1,10 +1,14 @@
-name: Java CI with JUnit
+
+name: Java CI CD Pipeline
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -19,6 +23,43 @@ jobs:
         with:
           java-version: '25'
           distribution: 'temurin'
+          cache: maven
 
-      - name: Build and execute JUnit tests
-        run: mvn clean test
+      - name: Build and run JUnit tests
+        run: mvn clean verify
+
+      - name: Verify JAR file
+        run: ls -lh target/*.jar
+
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: addition-application
+          path: target/*.jar
+          retention-days: 7
+
+      - name: Build Docker image
+        run: docker build -t addition-app:ci .
+
+      - name: Login to Docker Hub
+        if: github.event_name == 'push'
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          echo "$DOCKERHUB_TOKEN" | docker login \
+            -u "$DOCKERHUB_USERNAME" --password-stdin
+
+      - name: Tag Docker image
+        if: github.event_name == 'push'
+        run: |
+          docker tag addition-app:ci \
+            "${{ secrets.DOCKERHUB_USERNAME }}/addition-app:latest"
+          docker tag addition-app:ci \
+            "${{ secrets.DOCKERHUB_USERNAME }}/addition-app:${GITHUB_SHA}"
+
+      - name: Push Docker image
+        if: github.event_name == 'push'
+        run: |
+          docker push "${{ secrets.DOCKERHUB_USERNAME }}/addition-app:latest"
+          docker push "${{ secrets.DOCKERHUB_USERNAME }}/addition-app:${GITHUB_SHA}"
