@@ -41,6 +41,15 @@ jobs:
       - name: Build Docker image
         run: docker build -t addition-app:ci .
 
+      - name: Validate Docker Hub credentials
+        if: github.event_name == 'push'
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          test -n "$DOCKERHUB_USERNAME"
+          test -n "$DOCKERHUB_TOKEN"
+
       - name: Login to Docker Hub
         if: github.event_name == 'push'
         env:
@@ -52,14 +61,18 @@ jobs:
 
       - name: Tag Docker image
         if: github.event_name == 'push'
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
         run: |
           docker tag addition-app:ci \
-            "${{ secrets.DOCKERHUB_USERNAME }}/addition-app:latest"
+            "$DOCKERHUB_USERNAME/addition-app:latest"
           docker tag addition-app:ci \
-            "${{ secrets.DOCKERHUB_USERNAME }}/addition-app:${GITHUB_SHA}"
+            "$DOCKERHUB_USERNAME/addition-app:$GITHUB_SHA"
 
       - name: Push Docker image
         if: github.event_name == 'push'
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
         run: |
-          docker push "${{ secrets.DOCKERHUB_USERNAME }}/addition-app:latest"
-          docker push "${{ secrets.DOCKERHUB_USERNAME }}/addition-app:${GITHUB_SHA}"
+          docker push "$DOCKERHUB_USERNAME/addition-app:latest"
+          docker push "$DOCKERHUB_USERNAME/addition-app:$GITHUB_SHA"

@@ -1,0 +1,4 @@
+services:
+  addition:
+    image: addition-app:1.0
+    container_name: addition-compose
