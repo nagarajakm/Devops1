@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -48,6 +49,18 @@ pipeline {
                 }
             }
         }
+
+        stage('Deploy using Docker Compose') {
+            steps {
+                sh '''
+                    docker compose down
+                    docker compose pull
+                    docker compose up -d
+                    docker compose ps -a
+                    docker compose logs addition
+                '''
+            }
+        }
     }
 
     post {
@@ -55,9 +68,11 @@ pipeline {
             junit allowEmptyResults: true,
                   testResults: 'target/surefire-reports/*.xml'
         }
+
         success {
             echo 'CI/CD Pipeline completed successfully!'
         }
+
         failure {
             echo 'CI/CD Pipeline failed. Check console output.'
         }
